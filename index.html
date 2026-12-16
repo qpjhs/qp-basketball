@@ -144,7 +144,10 @@ footer{text-align:center;color:#8993a3;padding:30px;font-size:13px}
   </button>
 
   <p id="event-message"></p>
-
+<h3>目前賽事列表</h3>
+<div id="event-list">
+  正在載入賽事...
+</div>
 </section>
 </main>
 
@@ -175,7 +178,9 @@ function connectDatabase() {
       tables.textContent =
         "資料表：" + count + " / " + data.tables.length + " 張正常";
     }
-
+if (data.success) {
+  loadEvents();
+}
     delete window[callbackName];
     script.remove();
   };
@@ -245,6 +250,64 @@ function addEvent() {
     delete window[callbackName];
     script.remove();
   };
+
+  document.body.appendChild(script);
+}
+  function loadEvents() {
+  const list = document.getElementById("event-list");
+
+  list.textContent = "正在載入賽事...";
+
+  const callbackName = "qpEventsCallback";
+
+  window[callbackName] = function(data) {
+    list.innerHTML = "";
+
+    if (!data.success || !data.events) {
+      list.textContent = "賽事載入失敗";
+      delete window[callbackName];
+      script.remove();
+      return;
+    }
+
+    if (data.events.length === 0) {
+      list.textContent = "目前沒有賽事";
+    }
+
+    data.events.forEach(event => {
+      const item = document.createElement("div");
+
+      const name = document.createElement("h4");
+      name.textContent = event["賽事名稱"] || "";
+
+      const info = document.createElement("p");
+      info.textContent =
+        "比賽地點：" + (event["比賽地點"] || "") +
+        "｜狀態：" + (event["賽事狀態"] || "");
+
+      const date = document.createElement("p");
+      date.textContent =
+        (event["開始日期"] || "") +
+        " ～ " +
+        (event["結束日期"] || "");
+
+      item.appendChild(name);
+      item.appendChild(info);
+      item.appendChild(date);
+      list.appendChild(item);
+    });
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const params = new URLSearchParams({
+    action: "events",
+    callback: callbackName
+  });
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?" + params.toString();
 
   document.body.appendChild(script);
 }
