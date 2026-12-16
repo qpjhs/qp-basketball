@@ -273,6 +273,7 @@ function addEvent() {
     if (data.events.length === 0) {
       list.textContent = "目前沒有賽事";
     }
+    
 
     data.events.forEach(event => {
       const item = document.createElement("div");
@@ -294,6 +295,73 @@ function addEvent() {
       item.appendChild(name);
       item.appendChild(info);
       item.appendChild(date);
+     // 修改賽事按鈕
+const editBtn = document.createElement("button");
+editBtn.textContent = "修改";
+
+editBtn.onclick = function() {
+  const form = document.createElement("div");
+
+  form.innerHTML = `
+    <hr>
+    <h4>修改賽事</h4>
+    <p>賽事名稱：<input id="edit-name" value="${event["賽事名稱"] || ""}"></p>
+    <p>開始日期：<input id="edit-start" type="date" value="${event["開始日期"] || ""}"></p>
+    <p>結束日期：<input id="edit-end" type="date" value="${event["結束日期"] || ""}"></p>
+    <p>比賽地點：<input id="edit-location" value="${event["比賽地點"] || ""}"></p>
+    <p>賽事狀態：
+      <select id="edit-status">
+        <option>準備中</option>
+        <option>進行中</option>
+        <option>已結束</option>
+      </select>
+    </p>
+    <button id="save-edit">儲存修改</button>
+    <button id="cancel-edit">取消</button>
+  `;
+
+  item.appendChild(form);
+  document.getElementById("edit-status").value = event["賽事狀態"] || "準備中";
+
+  document.getElementById("cancel-edit").onclick = () => form.remove();
+  document.getElementById("save-edit").onclick = function() {
+
+  const params = new URLSearchParams({
+    action: "updateEvent",
+    eventId: event["賽事編號"],
+    name: document.getElementById("edit-name").value,
+    logo: event["賽事LOGO"] || "",
+    startDate: document.getElementById("edit-start").value,
+    endDate: document.getElementById("edit-end").value,
+    location: document.getElementById("edit-location").value,
+    status: document.getElementById("edit-status").value,
+    notes: event["備註"] || ""
+  });
+
+  const callbackName = "qpUpdateEventCallback";
+
+  window[callbackName] = function(data) {
+    if (data.success) {
+      alert("賽事修改成功！");
+      form.remove();
+      loadEvents();
+    } else {
+      alert("修改失敗：" + (data.error || "請稍後再試"));
+    }
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?" + params.toString()
+    + "&callback=" + callbackName;
+
+  document.body.appendChild(script);
+};
+};
+
+item.appendChild(editBtn);
       list.appendChild(item);
     });
 
