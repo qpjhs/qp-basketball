@@ -112,6 +112,40 @@ footer{text-align:center;color:#8993a3;padding:30px;font-size:13px}
       <span class="status">準備建置</span>
     </div>
   </section>
+<!-- 賽事管理操作區 -->
+<section class="card" style="margin-top:25px">
+
+  <h2>🏆 新增賽事</h2>
+
+  <label>賽事名稱</label>
+  <input id="event-name" type="text" placeholder="例如：第七屆青埔盃">
+
+  <label>賽事開始日期</label>
+  <input id="event-start" type="date">
+
+  <label>賽事結束日期</label>
+  <input id="event-end" type="date">
+
+  <label>比賽地點</label>
+  <input id="event-location" type="text" placeholder="例如：青埔國中">
+
+  <label>賽事狀態</label>
+  <select id="event-status">
+    <option value="準備中">準備中</option>
+    <option value="進行中">進行中</option>
+    <option value="已結束">已結束</option>
+  </select>
+
+  <label>備註</label>
+  <input id="event-notes" type="text" placeholder="備註">
+
+  <button type="button" onclick="addEvent()">
+    儲存賽事
+  </button>
+
+  <p id="event-message"></p>
+
+</section>
 </main>
 
 <footer>
@@ -158,7 +192,62 @@ function connectDatabase() {
 
   document.body.appendChild(script);
 }
+function addEvent() {
+  const name = document.getElementById("event-name").value.trim();
+  const startDate = document.getElementById("event-start").value;
+  const endDate = document.getElementById("event-end").value;
+  const location = document.getElementById("event-location").value.trim();
+  const status = document.getElementById("event-status").value;
+  const notes = document.getElementById("event-notes").value.trim();
+  const message = document.getElementById("event-message");
 
+  if (!name) {
+    message.textContent = "請輸入賽事名稱";
+    return;
+  }
+
+  message.textContent = "正在儲存賽事...";
+
+  const callbackName = "qpAddEventCallback";
+
+  window[callbackName] = function(data) {
+    if (data.success) {
+      message.textContent = "✅ " + data.message;
+      document.getElementById("event-name").value = "";
+      document.getElementById("event-start").value = "";
+      document.getElementById("event-end").value = "";
+      document.getElementById("event-location").value = "";
+      document.getElementById("event-notes").value = "";
+    } else {
+      message.textContent = "❌ " + (data.error || "儲存失敗");
+    }
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const params = new URLSearchParams({
+    action: "addEvent",
+    name: name,
+    startDate: startDate,
+    endDate: endDate,
+    location: location,
+    status: status,
+    notes: notes,
+    callback: callbackName
+  });
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?" + params.toString();
+
+  script.onerror = function() {
+    message.textContent = "❌ API 連線失敗";
+    delete window[callbackName];
+    script.remove();
+  };
+
+  document.body.appendChild(script);
+}
 window.addEventListener("load", connectDatabase);
 </script>
 </body>
