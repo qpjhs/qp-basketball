@@ -1,334 +1,175 @@
-/**
- * 籃球比數1216
- * QP Basketball API
- */
-
-const TABLES = [
-  "賽事",
-  "球隊",
-  "球員",
-  "賽程",
-  "比分",
-  "個人數據",
-  "管理員"
-];
-
-function getDatabase() {
-  return SpreadsheetApp.getActiveSpreadsheet();
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>QP Basketball｜籃球賽事管理平台</title>
+<style>
+:root{--bg:#f3f6fb;--navy:#101827;--navy2:#1b2940;--blue:#2563eb;--line:#e5eaf2;--muted:#64748b;--white:#fff;--green:#15803d;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans TC",sans-serif;color:#172033}
+header{background:linear-gradient(120deg,#101827,#243b60);color:#fff;padding:20px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-weight:900;font-size:22px;letter-spacing:1px}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#b9c8df;margin-top:5px}
+header button{background:#fff;color:#14233b}.wrap{max-width:1180px;margin:22px auto;padding:0 16px}
+.hero{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{border:1px solid var(--line);background:#fff;color:#334155}.tab.active{background:var(--navy);color:#fff}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+button.secondary{background:#e9eef7;color:#24344d}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #162b4a08}
+.panel h2{font-size:17px;margin:0 0 14px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{font:inherit;border:1px solid #d8e0eb;border-radius:9px;padding:10px;background:#fff;min-width:0;width:100%}
+.toolbar input{max-width:280px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f8fafc;color:#475569;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.game-card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.game-date{font-size:12px;color:var(--muted)}.teams{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:13px 0;font-weight:800}.score{font-size:22px;color:#14233b}.tag{display:inline-block;background:#eaf1ff;color:#1d4ed8;padding:4px 8px;border-radius:99px;font-size:11px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:12px;color:#475569;margin-bottom:5px;font-weight:700}.field.full{grid-column:1/-1}.modal{position:fixed;inset:0;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.dialog{background:#fff;border-radius:16px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto}.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:11px 16px;border-radius:10px;display:none;z-index:20}.empty{text-align:center;color:var(--muted);padding:30px}.hidden{display:none!important}
+@media(max-width:620px){header{padding:16px}.brand{font-size:19px}.wrap{margin:14px auto}.hero{padding:17px}h1{font-size:21px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">QP BASKETBALL<small>TOURNAMENT MANAGEMENT SYSTEM</small></div><button id="adminBtn" class="secondary" onclick="openLogin()">管理員登入</button></header>
+<main class="wrap">
+  <section class="hero"><div><h1>籃球賽事資訊</h1><div class="sub">賽事、球隊、球員、賽程與即時比分</div></div><div class="toolbar"><select id="eventFilter" onchange="render()"><option value="">所有賽事</option></select><button class="secondary" onclick="refreshData()">重新整理</button></div></section>
+  <nav class="tabs" id="publicTabs">
+    <button class="tab active" data-view="games" onclick="switchView('games')">賽程／比分</button>
+    <button class="tab" data-view="events" onclick="switchView('events')">賽事</button>
+    <button class="tab" data-view="teams" onclick="switchView('teams')">球隊</button>
+    <button class="tab" data-view="players" onclick="switchView('players')">球員</button>
+  </nav>
+  <section id="publicContent"></section>
+  <section id="adminArea" class="hidden">
+    <div class="panel"><div class="toolbar" style="justify-content:space-between"><div><h2 style="margin:0">管理後台</h2><div class="sub" id="adminIdentity"></div></div><button class="danger" onclick="logout()">登出</button></div>
+      <div class="tabs" id="adminTabs">
+        <button class="tab active" data-table="events" onclick="adminTable('events')">賽事管理</button>
+        <button class="tab" data-table="teams" onclick="adminTable('teams')">球隊管理</button>
+        <button class="tab" data-table="players" onclick="adminTable('players')">球員管理</button>
+        <button class="tab" data-table="games" onclick="adminTable('games')">賽程管理</button>
+        <button class="tab" data-table="scores" onclick="adminTable('scores')">比分管理</button>
+        <button class="tab" data-table="stats" onclick="adminTable('stats')">個人數據</button>
+      </div>
+      <div id="adminContent"></div>
+    </div>
+  </section>
+</main>
+<div class="modal" id="loginModal"><div class="dialog" style="max-width:390px"><div class="dialog-head"><h2>管理員登入</h2><button class="secondary" onclick="closeLogin()">關閉</button></div><div class="field"><label>登入帳號</label><input id="loginAccount" autocomplete="username"></div><div class="field" style="margin-top:10px"><label>密碼</label><input id="loginPassword" type="password" autocomplete="current-password"></div><button style="width:100%;margin-top:15px" onclick="login()">登入</button></div></div>
+<div class="modal" id="editModal"><div class="dialog"><div class="dialog-head"><h2 id="editTitle">編輯資料</h2><button class="secondary" onclick="closeEdit()">關閉</button></div><form id="editForm" onsubmit="submitEdit(event)"><div class="form-grid" id="editFields"></div><div class="toolbar" style="justify-content:flex-end;margin-top:18px"><button type="button" class="secondary" onclick="closeEdit()">取消</button><button type="submit">儲存資料</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* 將此處換成 Apps Script 網頁應用程式部署後的 /exec 網址 */
+const API_URL = "請貼上_Google_Apps_Script_網頁應用程式_exec網址";
+const LABELS = {
+ events:["賽事編號","賽事名稱","賽事LOGO","開始日期","結束日期","比賽地點","賽事狀態","備註"],
+ teams:["球隊編號","所屬賽事編號","球隊名稱","球隊簡稱","球隊LOGO","組別","教練姓名","備註"],
+ players:["球員編號","所屬球隊編號","球員姓名","背號","年級","身高","位置","球員照片","備註"],
+ games:["比賽編號","所屬賽事編號","比賽日期","比賽時間","組別","賽程輪次","比賽場地","主隊編號","客隊編號","比賽狀態","備註"],
+ scores:["比賽編號","第一節主隊","第一節客隊","第二節主隊","第二節客隊","第三節主隊","第三節客隊","第四節主隊","第四節客隊","延長賽主隊","延長賽客隊","主隊總分","客隊總分","比賽狀態","最後更新時間"],
+ stats:["記錄編號","比賽編號","球員編號","所屬球隊編號","得分","進攻籃板","防守籃板","總籃板","助攻","抄截","阻攻","失誤","犯規","上場時間","備註"]
+};
+const state={data:{events:[],teams:[],players:[],games:[],scores:[],stats:[]},view:"games",admin:false,token:"",adminName:"",table:"events",editing:null};
+function api(params){
+ return new Promise((resolve,reject)=>{
+  if(API_URL.startsWith("請貼上")) return reject(new Error("尚未設定 API_URL，請先貼上 Apps Script 網頁應用程式網址。"));
+  const cb="qp_cb_"+Date.now()+"_"+Math.floor(Math.random()*10000);
+  const script=document.createElement("script");
+  const query=new URLSearchParams({...params,callback:cb});
+  window[cb]=(data)=>{delete window[cb];script.remove();data&&data.ok?resolve(data):reject(new Error(data?.message||"伺服器錯誤"));};
+  script.onerror=()=>{delete window[cb];script.remove();reject(new Error("連線失敗，請確認 Apps Script 網頁應用程式網址及部署權限。"));};
+  script.src=API_URL+"?"+query.toString();document.body.appendChild(script);
+ });
 }
-
-function doGet(e) {
-  let result;
-  const action = e.parameter.action || "status";
-
-  try {
-    const ss = getDatabase();
-
-    if (action === "events") {
-      const sheet = ss.getSheetByName("賽事");
-      const values = sheet.getDataRange().getDisplayValues();
-      const headers = values[0];
-
-      const events = values.slice(1)
-        .filter(row => row.some(cell => cell !== ""))
-        .map(row => {
-          const item = {};
-          headers.forEach((header, i) => {
-            item[header] = row[i];
-          });
-          return item;
-        });
-
-      result = {
-        success: true,
-        database: ss.getName(),
-        events: events
-      };
-} else if (action === "updateEvent") {
-
-  const sheet = ss.getSheetByName("賽事");
-
-  const eventId = e.parameter.eventId || "";
-  const lastRow = sheet.getLastRow();
-
-  if (!eventId) {
-    throw new Error("缺少賽事編號");
-  }
-
-  const ids = sheet.getRange(2, 1, lastRow - 1, 1)
-    .getDisplayValues()
-    .flat();
-
-  const index = ids.indexOf(eventId);
-
-  if (index === -1) {
-    throw new Error("找不到這筆賽事");
-  }
-
-  const row = index + 2;
-
-  sheet.getRange(row, 2, 1, 7).setValues([[
-    e.parameter.name || "",
-    e.parameter.logo || "",
-    e.parameter.startDate || "",
-    e.parameter.endDate || "",
-    e.parameter.location || "",
-    e.parameter.status || "準備中",
-    e.parameter.notes || ""
-  ]]);
-
-  result = {
-    success: true,
-    message: "賽事修改成功",
-    eventId: eventId
-  };
-  } else if (action === "addEvent") {
-  const sheet = ss.getSheetByName("賽事");
-
-  const eventName = e.parameter.name || "";
-
-  if (!eventName.trim()) {
-    throw new Error("請輸入賽事名稱");
-  }
-
-  const eventId = "EVT-" + Utilities.getUuid().slice(0, 8);
-
-  sheet.appendRow([
-    eventId,
-    eventName,
-    e.parameter.logo || "",
-    e.parameter.startDate || "",
-    e.parameter.endDate || "",
-    e.parameter.location || "",
-    e.parameter.status || "籌備中",
-    e.parameter.notes || ""
-  ]);
-
-  result = {
-    success: true,
-    message: "新增賽事成功",
-    eventId: eventId
-  };
-} else if (action === "addTeam") {
-
-  const sheet = ss.getSheetByName("球隊");
-
-  const eventId = e.parameter.eventId || "";
-  const teamName = e.parameter.name || "";
-
-  if (!eventId) {
-    throw new Error("請選擇所屬賽事");
-  }
-
-  if (!teamName.trim()) {
-    throw new Error("請輸入球隊名稱");
-  }
-
-  const teamId = "TEAM-" + Utilities.getUuid().slice(0, 8);
-
-  sheet.appendRow([
-    teamId,
-    eventId,
-    teamName,
-    e.parameter.short || "",
-    e.parameter.logo || "",
-    e.parameter.group || "",
-    e.parameter.coach || "",
-    e.parameter.notes || ""
-  ]);
-
-  result = {
-    success: true,
-    message: "新增球隊成功",
-    teamId: teamId
-  };
-} else if (action === "addPlayer") {
-
-  const sheet = ss.getSheetByName("球員");
-
-  const teamId = e.parameter.teamId || "";
-  const playerName = e.parameter.name || "";
-
-  if (!teamId) {
-    throw new Error("請選擇所屬球隊");
-  }
-
-  if (!playerName.trim()) {
-    throw new Error("請輸入球員姓名");
-  }
-
-  const playerId = "PLAYER-" + Utilities.getUuid().slice(0, 8);
-
-  sheet.appendRow([
-    playerId,
-    teamId,
-    playerName,
-    e.parameter.number || "",
-    e.parameter.grade || "",
-    e.parameter.height || "",
-    e.parameter.position || "",
-    e.parameter.photo || "",
-    e.parameter.notes || ""
-  ]);
-
-  result = {
-    success: true,
-    message: "新增球員成功",
-    playerId: playerId
-  };
-} else if (action === "teams") {
-
-  const sheet = ss.getSheetByName("球隊");
-
-  if (!sheet) {
-    throw new Error("找不到球隊工作表");
-  }
-
-  const values = sheet.getDataRange().getValues();
-  const headers = values.shift();
-
-  const teams = values
-    .filter(row => row[0])
-    .map(row => {
-      const team = {};
-      headers.forEach((header, index) => {
-        team[header] = row[index];
-      });
-      return team;
-    });
-
-  result = {
-    success: true,
-    teams: teams
-  };
-} else if (action === "updateTeam") {
-
-  const sheet = ss.getSheetByName("球隊");
-
-  const teamId = e.parameter.teamId || "";
-  const lastRow = sheet.getLastRow();
-
-  if (!teamId) {
-    throw new Error("缺少球隊編號");
-  }
-
-  const ids = sheet.getRange(2, 1, lastRow - 1, 1)
-    .getDisplayValues()
-    .flat();
-
-  const index = ids.indexOf(teamId);
-
-  if (index === -1) {
-    throw new Error("找不到這支球隊");
-  }
-
-  const row = index + 2;
-
-  sheet.getRange(row, 3, 1, 6).setValues([[
-    e.parameter.name || "",
-    e.parameter.shortName || "",
-    e.parameter.logo || "",
-    e.parameter.group || "",
-    e.parameter.coach || "",
-    e.parameter.notes || ""
-  ]]);
-
-  result = {
-    success: true,
-    message: "球隊修改成功",
-    teamId: teamId
-  };
-} else if (action === "players") {
-
-  const sheet = ss.getSheetByName("球員");
-
-  if (!sheet) {
-    throw new Error("找不到球員工作表");
-  }
-
-  const values = sheet.getDataRange().getValues();
-  const headers = values.shift();
-
-  const players = values
-    .filter(row => row[0])
-    .map(row => {
-      const player = {};
-      headers.forEach((header, index) => {
-        player[header] = row[index];
-      });
-      return player;
-    });
-
-  result = {
-    success: true,
-    players: players
-  };
-
-
-} else if (action === "deleteEvent") {
-
-
-  const sheet = ss.getSheetByName("賽事");
-  const eventId = e.parameter.eventId || "";
-  const lastRow = sheet.getLastRow();
-
-  if (!eventId) {
-    throw new Error("缺少賽事編號");
-  }
-
-  const ids = sheet.getRange(2, 1, lastRow - 1, 1)
-    .getDisplayValues()
-    .flat();
-
-  const index = ids.indexOf(eventId);
-
-  if (index === -1) {
-    throw new Error("找不到這筆賽事");
-  }
-
-  sheet.deleteRow(index + 2);
-
-  result = {
-    success: true,
-    message: "賽事刪除成功",
-    eventId: eventId
-  };
-} else {
-      result = {
-        success: true,
-        system: "QP Basketball",
-        database: ss.getName(),
-        spreadsheetId: ss.getId(),
-        tables: TABLES.map(name => {
-          const sheet = ss.getSheetByName(name);
-          return {
-            name: name,
-            exists: sheet !== null,
-            rows: sheet ? sheet.getLastRow() : 0,
-            columns: sheet ? sheet.getLastColumn() : 0
-          };
-        })
-      };
-    }
-
-  } catch (error) {
-    result = {
-      success: false,
-      error: error.message
-    };
-  }
-
-  const callback = e.parameter.callback;
-
-  if (callback && /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(callback)) {
-    return ContentService
-      .createTextOutput(
-        callback + "(" + JSON.stringify(result) + ");"
-      )
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-
-  return ContentService
-    .createTextOutput(JSON.stringify(result))
-    .setMimeType(ContentService.MimeType.JSON);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";setTimeout(()=>el.style.display="none",2800);}
+function teamName(id){return state.data.teams.find(x=>x["球隊編號"]===id)?.["球隊名稱"]||id||"待定球隊";}
+function eventName(id){return state.data.events.find(x=>x["賽事編號"]===id)?.["賽事名稱"]||id||"未指定賽事";}
+async function refreshData(){
+ try{const r=await api({action:"init"});state.data=r.data;fillEventFilter();render();toast("資料已更新");}
+ catch(e){document.getElementById("publicContent").innerHTML='<div class="panel empty">'+esc(e.message)+'</div>';}
 }
+function fillEventFilter(){
+ const el=document.getElementById("eventFilter"),old=el.value;
+ el.innerHTML='<option value="">所有賽事</option>'+state.data.events.map(x=>`<option value="${esc(x["賽事編號"])}">${esc(x["賽事名稱"])}</option>`).join("");
+ el.value=old;
+}
+function switchView(v){state.view=v;document.querySelectorAll("#publicTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.view===v));render();}
+function render(){
+ const root=document.getElementById("publicContent"),eventId=document.getElementById("eventFilter").value;
+ if(state.view==="games"){
+  const games=state.data.games.filter(g=>!eventId||g["所屬賽事編號"]===eventId).sort((a,b)=>(a["比賽日期"]+a["比賽時間"]).localeCompare(b["比賽日期"]+b["比賽時間"]));
+  root.innerHTML=games.length?'<div class="cards">'+games.map(g=>{
+   const s=state.data.scores.find(x=>x["比賽編號"]===g["比賽編號"])||{};
+   return `<article class="game-card"><div class="game-date">${esc(g["比賽日期"])}　${esc(g["比賽時間"])}　<span class="tag">${esc(g["組別"])}</span></div><div class="sub" style="margin-top:7px">${esc(eventName(g["所屬賽事編號"]))} · ${esc(g["比賽場地"])}</div><div class="teams"><span>${esc(teamName(g["主隊編號"]))}</span><span class="score">${esc(s["主隊總分"]||"-")} : ${esc(s["客隊總分"]||"-")}</span><span>${esc(teamName(g["客隊編號"]))}</span></div><div class="sub">${esc(s["比賽狀態"]||g["比賽狀態"]||"未開賽")}</div></article>`;
+  }).join("")+'</div>':'<div class="panel empty">目前沒有賽程資料</div>';
+ }else if(state.view==="events"){
+  root.innerHTML='<div class="cards">'+state.data.events.map(x=>`<article class="game-card"><b>${esc(x["賽事名稱"])}</b><p class="sub">${esc(x["開始日期"])} ～ ${esc(x["結束日期"])}</p><p class="sub">${esc(x["比賽地點"])} · ${esc(x["賽事狀態"])}</p></article>`).join("")+'</div>';
+  if(!state.data.events.length)root.innerHTML='<div class="panel empty">目前沒有賽事資料</div>';
+ }else if(state.view==="teams"){
+  const list=state.data.teams.filter(x=>!eventId||x["所屬賽事編號"]===eventId);
+  root.innerHTML=list.length?'<div class="cards">'+list.map(x=>`<article class="game-card"><b>${esc(x["球隊名稱"])}</b><p class="sub">${esc(x["組別"])} · ${esc(x["教練姓名"])}</p><p class="sub">${esc(eventName(x["所屬賽事編號"]))}</p></article>`).join("")+'</div>':'<div class="panel empty">目前沒有球隊資料</div>';
+ }else{
+  const list=state.data.players;
+  root.innerHTML=list.length?'<div class="table-wrap panel"><table><thead><tr><th>球員</th><th>球隊</th><th>背號</th><th>年級</th><th>身高</th><th>位置</th></tr></thead><tbody>'+list.map(x=>`<tr><td>${esc(x["球員姓名"])}</td><td>${esc(teamName(x["所屬球隊編號"]))}</td><td>${esc(x["背號"])}</td><td>${esc(x["年級"])}</td><td>${esc(x["身高"])}</td><td>${esc(x["位置"])}</td></tr>`).join("")+'</tbody></table></div>':'<div class="panel empty">目前沒有球員資料</div>';
+ }
+}
+function openLogin(){document.getElementById("loginModal").classList.add("show");}
+function closeLogin(){document.getElementById("loginModal").classList.remove("show");}
+async function login(){
+ try{
+  const r=await api({action:"login",account:document.getElementById("loginAccount").value,password:document.getElementById("loginPassword").value});
+  state.admin=true;state.token=r.token;state.adminName=r.admin.name;closeLogin();
+  document.getElementById("adminBtn").classList.add("hidden");document.getElementById("adminArea").classList.remove("hidden");
+  document.getElementById("adminIdentity").textContent="已登入："+r.admin.name+"（"+r.admin.role+"）";
+  await adminTable("events");toast("登入成功");
+ }catch(e){toast(e.message);}
+}
+async function logout(){
+ try{await api({action:"logout",token:state.token});}catch(e){}
+ state.admin=false;state.token="";document.getElementById("adminArea").classList.add("hidden");document.getElementById("adminBtn").classList.remove("hidden");toast("已登出");
+}
+async function adminTable(key){
+ state.table=key;document.querySelectorAll("#adminTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.table===key));
+ try{const r=await api({action:"list",table:key,token:state.token});state.data[key]=r.data;renderAdmin();}
+ catch(e){toast(e.message);}
+}
+function renderAdmin(){
+ const key=state.table,headers=LABELS[key],rows=state.data[key]||[];
+ const root=document.getElementById("adminContent");
+ root.innerHTML=`<div class="toolbar"><button onclick="openEdit()">＋ 新增資料</button><input id="adminSearch" placeholder="搜尋資料..." oninput="filterAdmin()"></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}<th>操作</th></tr></thead><tbody id="adminRows">${adminRows(rows,headers)}</tbody></table></div>`;
+}
+function adminRows(rows,headers){
+ return rows.map((r,i)=>`<tr>${headers.map(h=>`<td>${esc(r[h])}</td>`).join("")}<td><button class="secondary" onclick="openEdit(${i})">編輯</button> <button class="danger" onclick="removeRow(${i})">刪除</button></td></tr>`).join("");
+}
+function filterAdmin(){
+ const q=document.getElementById("adminSearch").value.toLowerCase(),rows=(state.data[state.table]||[]).filter(r=>Object.values(r).join(" ").toLowerCase().includes(q));
+ document.getElementById("adminRows").innerHTML=adminRows(rows,LABELS[state.table]);
+}
+function openEdit(index){
+ const key=state.table,headers=LABELS[key],record=index===undefined?{}:state.data[key][index];
+ state.editing=record||null;document.getElementById("editTitle").textContent=(record?"編輯":"新增")+ "｜"+({events:"賽事",teams:"球隊",players:"球員",games:"賽程",scores:"比分",stats:"個人數據"}[key]);
+ document.getElementById("editFields").innerHTML=headers.map((h,i)=>{
+  const value=record?.[h]||"",isLong=["備註","球隊LOGO","賽事LOGO","球員照片"].includes(h);
+  const type=/日期/.test(h)?"date":/時間/.test(h)?"time":"text";
+  return `<div class="field ${isLong?"full":""}"><label>${esc(h)}</label><input name="${esc(h)}" type="${type}" value="${esc(value)}" ${i===0?'readonly placeholder="系統自動產生"':""}></div>`;
+ }).join("");
+ document.getElementById("editModal").classList.add("show");
+}
+function closeEdit(){document.getElementById("editModal").classList.remove("show");}
+async function submitEdit(e){
+ e.preventDefault();const form=new FormData(e.target),obj={};
+ for(const [k,v] of form.entries())obj[k]=v;
+ try{
+  await api({action:"save",table:state.table,token:state.token,...obj});
+  closeEdit();await adminTable(state.table);await refreshPublicOnly();toast("資料儲存成功");
+ }catch(err){toast(err.message);}
+}
+async function removeRow(index){
+ const row=state.data[state.table][index],id=row[LABELS[state.table][0]];
+ if(!confirm("確定刪除這筆資料？此操作無法復原。"))return;
+ try{await api({action:"delete",table:state.table,token:state.token,id:id});await adminTable(state.table);await refreshPublicOnly();toast("已刪除");}
+ catch(e){toast(e.message);}
+}
+async function refreshPublicOnly(){
+ try{const r=await api({action:"init"});state.data={...state.data,...r.data};fillEventFilter();render();}catch(e){}
+}
+refreshData();
+</script>
+</body>
+</html>
