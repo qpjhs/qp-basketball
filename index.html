@@ -420,9 +420,124 @@ window.addEventListener("load", connectDatabase);
 // ==============================
 // 球隊管理
 // ==============================
+// 球隊管理
+// ==============================
 function showTeamManagement() {
-  alert("球隊管理功能準備開始！");
+  let area = document.getElementById("team-management-area");
+
+  if (area) {
+    area.remove();
+    return;
+  }
+
+  area = document.createElement("section");
+  area.id = "team-management-area";
+  area.className = "card";
+  area.style.marginTop = "25px";
+
+  area.innerHTML = `
+    <h2>🏀 球隊管理</h2>
+    <h3>新增球隊</h3>
+
+    <p>所屬賽事：
+      <select id="team-event">
+        <option value="">請選擇賽事</option>
+      </select>
+    </p>
+
+    <p>球隊名稱：
+      <input id="team-name" placeholder="例如：青埔國中">
+    </p>
+
+    <p>球隊簡稱：
+      <input id="team-short" placeholder="例如：青埔">
+    </p>
+
+    <p>組別：
+      <input id="team-group" placeholder="例如：國中男子組">
+    </p>
+
+    <p>教練姓名：
+      <input id="team-coach" placeholder="請輸入教練姓名">
+    </p>
+
+    <p>備註：
+      <input id="team-notes" placeholder="選填">
+    </p>
+
+    <button type="button" onclick="addTeam()">新增球隊</button>
+
+    <hr>
+    <h3>目前球隊列表</h3>
+    <div id="team-list">球隊資料尚未載入</div>
+  `;
+
+  document.querySelector("main").appendChild(area);
+  loadEventsForTeams();
 }
+
+// 載入賽事清單
+function loadEventsForTeams() {
+  const callbackName = "qpTeamEventsCallback";
+
+  window[callbackName] = function(data) {
+    const select = document.getElementById("team-event");
+
+    if (select && data.success && data.events) {
+      data.events.forEach(event => {
+        const option = document.createElement("option");
+        option.value = event["賽事編號"];
+        option.textContent = event["賽事名稱"];
+        select.appendChild(option);
+      });
+    }
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?action=events&callback=" + callbackName;
+  document.body.appendChild(script);
+}
+
+// 新增球隊
+function addTeam() {
+  const params = new URLSearchParams({
+    action: "addTeam",
+    eventId: document.getElementById("team-event").value,
+    name: document.getElementById("team-name").value,
+    short: document.getElementById("team-short").value,
+    group: document.getElementById("team-group").value,
+    coach: document.getElementById("team-coach").value,
+    notes: document.getElementById("team-notes").value
+  });
+
+  const callbackName = "qpAddTeamCallback";
+
+  window[callbackName] = function(data) {
+    if (data.success) {
+      alert("新增球隊成功！");
+      document.getElementById("team-name").value = "";
+      document.getElementById("team-short").value = "";
+      document.getElementById("team-group").value = "";
+      document.getElementById("team-coach").value = "";
+      document.getElementById("team-notes").value = "";
+    } else {
+      alert("新增失敗：" + (data.error || "請稍後再試"));
+    }
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?" + params.toString()
+    + "&callback=" + callbackName;
+
+  document.body.appendChild(script);
+}
+
 </script>
 </body>
 </html>
