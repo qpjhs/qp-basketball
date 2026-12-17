@@ -518,6 +518,7 @@ function addTeam() {
   window[callbackName] = function(data) {
     if (data.success) {
       alert("新增球隊成功！");
+      loadTeams();
       document.getElementById("team-name").value = "";
       document.getElementById("team-short").value = "";
       document.getElementById("team-group").value = "";
@@ -537,7 +538,55 @@ function addTeam() {
 
   document.body.appendChild(script);
 }
+// 載入球隊列表
+function loadTeams() {
+  const list = document.getElementById("team-list");
 
+  if (!list) return;
+
+  list.textContent = "正在載入球隊資料...";
+
+  const callbackName = "qpTeamsCallback";
+
+  window[callbackName] = function(data) {
+    list.innerHTML = "";
+
+    if (!data.success || !data.teams) {
+      list.textContent = "球隊資料載入失敗";
+      delete window[callbackName];
+      script.remove();
+      return;
+    }
+
+    if (data.teams.length === 0) {
+      list.textContent = "目前沒有球隊";
+    }
+
+    data.teams.forEach(team => {
+      const item = document.createElement("div");
+
+      const name = document.createElement("h4");
+      name.textContent = team["球隊名稱"] || "";
+
+      const info = document.createElement("p");
+      info.textContent =
+        "簡稱：" + (team["球隊簡稱"] || "") +
+        "｜組別：" + (team["組別"] || "") +
+        "｜教練：" + (team["教練姓名"] || "");
+
+      item.appendChild(name);
+      item.appendChild(info);
+      list.appendChild(item);
+    });
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?action=teams&callback=" + callbackName;
+  document.body.appendChild(script);
+}
 </script>
 </body>
 </html>
