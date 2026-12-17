@@ -6,588 +6,364 @@
 <title>QP Basketball｜籃球賽事管理平台</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,"Noto Sans TC",sans-serif;
-  background:#f3f5f9;
-  color:#172033;
-}
-header{
-  background:#14243b;
-  color:white;
-  padding:22px 5%;
-}
+body{margin:0;font-family:Arial,"Noto Sans TC",sans-serif;background:#f3f5f9;color:#172033}
+header{background:#14243b;color:white;padding:22px 5%}
 header h1{margin:0;font-size:25px}
 header p{margin:7px 0 0;color:#b8c5d8}
 main{max-width:1100px;margin:30px auto;padding:0 18px}
-.welcome{
-  background:linear-gradient(120deg,#173b63,#2469a5);
-  color:white;padding:35px 25px;border-radius:16px;
-}
+.welcome{background:linear-gradient(120deg,#173b63,#2469a5);color:white;padding:35px 25px;border-radius:16px}
 .welcome h2{font-size:28px;margin:0 0 10px}
 .welcome p{color:#dceaff;margin:0}
 .section-title{margin:30px 0 16px;font-size:21px}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:16px;
-}
-.card{
-  background:white;padding:23px;border-radius:13px;
-  box-shadow:0 3px 12px #15243b0d;
-  border:1px solid #e8edf4;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:white;padding:23px;border-radius:13px;box-shadow:0 3px 12px #15243b0d;border:1px solid #e8edf4;margin-top:20px}
 .card .icon{font-size:30px}
 .card h3{margin:13px 0 7px}
 .card p{color:#718096;font-size:14px;line-height:1.6}
-.status{
-  display:inline-block;background:#edf3fa;color:#315b86;
-  padding:5px 10px;border-radius:20px;font-size:12px;
-}
+.status{display:inline-block;background:#edf3fa;color:#315b86;padding:5px 10px;border-radius:20px;font-size:12px}
+input,select{padding:10px;border:1px solid #ccd5e0;border-radius:7px;font-size:15px;width:100%;max-width:450px}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+button{padding:10px 16px;border:0;border-radius:7px;background:#2469a5;color:white;cursor:pointer;margin:8px 5px 8px 0}
+button:hover{background:#174d7c}
+.item{border-bottom:1px solid #e5eaf0;padding:12px 0}
+.item:last-child{border-bottom:0}
 footer{text-align:center;color:#8993a3;padding:30px;font-size:13px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>🏀 QP BASKETBALL</h1>
-  <p>青埔國中籃球賽事管理平台</p>
+<h1>🏀 QP BASKETBALL</h1>
+<p>青埔國中籃球賽事管理平台</p>
 </header>
 
 <main>
-  <section class="welcome">
-    <h2>籃球賽事管理中心</h2>
-    <p>賽程管理・即時比分・球隊資料・數據統計</p>
-  </section>
-  <section class="card" style="margin-top:20px">
-    <h3>🔗 系統資料庫連線</h3>
-    <p id="db-status">正在連接 Google 試算表...</p>
-    <p id="db-name">資料庫：尚未取得</p>
-    <p id="db-tables">資料表：尚未讀取</p>
-    <button onclick="connectDatabase()">重新連線</button>
-  </section>
+<section class="welcome">
+<h2>籃球賽事管理中心</h2>
+<p>賽程管理・即時比分・球隊資料・數據統計</p>
+</section>
 
-  <h2 class="section-title">賽事管理系統</h2>
+<section class="card">
+<h3>🔗 系統資料庫連線</h3>
+<p id="db-status">正在連接 Google 試算表...</p>
+<p id="db-name">資料庫：尚未取得</p>
+<p id="db-tables">資料表：尚未讀取</p>
+<button onclick="connectDatabase()">重新連線</button>
+</section>
 
-  <section class="grid">
-    <div class="card">
-      <div class="icon">🏆</div>
-      <h3>賽事管理</h3>
-      <p>建立賽事、管理賽事資料及 LOGO。</p>
-      <span class="status">準備建置</span>
-    </div>
+<h2 class="section-title">賽事管理系統</h2>
+<section class="grid">
+<div class="card"><div class="icon">🏆</div><h3>賽事管理</h3><p>建立賽事、管理賽事資料及 LOGO。</p><span class="status">管理中</span></div>
+<div class="card"><div class="icon">📅</div><h3>賽程查詢</h3><p>依照日期、組別及場地查詢比賽。</p><span class="status">準備建置</span></div>
+<div class="card"><div class="icon">🏀</div><h3>即時比分</h3><p>四節比分、延長賽及比賽狀態。</p><span class="status">準備建置</span></div>
+<div class="card" onclick="showTeamManagement()" style="cursor:pointer"><div class="icon">👥</div><h3>球隊管理</h3><p>球隊資料、球員名單及球員照片。</p><span class="status">進入管理</span></div>
+<div class="card"><div class="icon">📊</div><h3>數據統計</h3><p>得分、籃板、助攻、抄截及阻攻。</p><span class="status">準備建置</span></div>
+<div class="card"><div class="icon">🥇</div><h3>排行榜</h3><p>球員排行榜、球隊戰績及晉級表。</p><span class="status">準備建置</span></div>
+</section>
 
-    <div class="card">
-      <div class="icon">📅</div>
-      <h3>賽程查詢</h3>
-      <p>依照日期、組別及場地查詢比賽。</p>
-      <span class="status">準備建置</span>
-    </div>
-
-    <div class="card">
-      <div class="icon">🏀</div>
-      <h3>即時比分</h3>
-      <p>四節比分、延長賽及比賽狀態。</p>
-      <span class="status">準備建置</span>
-    </div>
-
- <div class="card" onclick="showTeamManagement()" style="cursor:pointer;">
-  <div class="icon">👥</div>
-  <h3>球隊管理</h3>
-  <p>球隊資料、球員名單及球員照片。</p>
-  <span class="status">進入管理</span>
-</div>
-
-    <div class="card">
-      <div class="icon">📊</div>
-      <h3>數據統計</h3>
-      <p>得分、籃板、助攻、抄截及阻攻。</p>
-      <span class="status">準備建置</span>
-    </div>
-
-    <div class="card">
-      <div class="icon">🥇</div>
-      <h3>排行榜</h3>
-      <p>球員排行榜、球隊戰績及晉級表。</p>
-      <span class="status">準備建置</span>
-    </div>
-  </section>
-<!-- 賽事管理操作區 -->
-<section class="card" style="margin-top:25px">
-
-  <h2>🏆 新增賽事</h2>
-
-  <label>賽事名稱</label>
-  <input id="event-name" type="text" placeholder="例如：第七屆青埔盃">
-
-  <label>賽事開始日期</label>
-  <input id="event-start" type="date">
-
-  <label>賽事結束日期</label>
-  <input id="event-end" type="date">
-
-  <label>比賽地點</label>
-  <input id="event-location" type="text" placeholder="例如：青埔國中">
-
-  <label>賽事狀態</label>
-  <select id="event-status">
-    <option value="準備中">準備中</option>
-    <option value="進行中">進行中</option>
-    <option value="已結束">已結束</option>
-  </select>
-
-  <label>備註</label>
-  <input id="event-notes" type="text" placeholder="備註">
-
-  <button type="button" onclick="addEvent()">
-    儲存賽事
-  </button>
-
-  <p id="event-message"></p>
+<section class="card">
+<h2>🏆 新增賽事</h2>
+<label>賽事名稱</label><input id="event-name" placeholder="例如：第七屆青埔盃">
+<label>開始日期</label><input id="event-start" type="date">
+<label>結束日期</label><input id="event-end" type="date">
+<label>比賽地點</label><input id="event-location" placeholder="例如：青埔國中">
+<label>賽事狀態</label>
+<select id="event-status">
+<option>準備中</option><option>進行中</option><option>已結束</option>
+</select>
+<label>備註</label><input id="event-notes" placeholder="備註">
+<button onclick="addEvent()">儲存賽事</button>
+<p id="event-message"></p>
 <h3>目前賽事列表</h3>
-<div id="event-list">
-  正在載入賽事...
-</div>
+<div id="event-list">正在載入賽事...</div>
 </section>
 </main>
 
-<footer>
-  QP BASKETBALL MANAGEMENT SYSTEM
-</footer>
+<footer>QP BASKETBALL MANAGEMENT SYSTEM</footer>
+
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxgVCJnQQz0zY1ejNJI6D72xCYkjWiafgzO2Mw1px9fV-F-Zp17Vz67drF7JVy8cqQH/exec";
+// 請保留你目前已部署成功的 Apps Script API 網址
+const API_URL = "https://script.google.com/macros/s/AKfycbxgVCJnQQz0zY1ejNJI6D72xCYkjWiafgzO2Mw1px9fV-F-Zp17Vz67drF7JVy8cqQH/exec&quot;;
 
-function connectDatabase() {
-  const status = document.getElementById("db-status");
-  const name = document.getElementById("db-name");
-  const tables = document.getElementById("db-tables");
-
-  status.textContent = "正在連接 Google 試算表...";
-
-  const callbackName = "qpDatabaseCallback";
-
-  window[callbackName] = function(data) {
-    status.textContent = data.success
-      ? "🟢 資料庫連線成功"
-      : "🔴 連線失敗";
-
-    name.textContent = "資料庫：" + (data.database || "無法取得");
-
-    if (data.tables) {
-      const count = data.tables.filter(t => t.exists).length;
-      tables.textContent =
-        "資料表：" + count + " / " + data.tables.length + " 張正常";
-    }
-if (data.success) {
-  loadEvents();
-}
+function apiRequest(params,callback){
+  const callbackName="qpCallback"+Date.now()+Math.floor(Math.random()*1000);
+  window[callbackName]=function(data){
+    callback(data);
     delete window[callbackName];
     script.remove();
   };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?callback=" + callbackName
-    + "&t=" + Date.now();
-
-  script.onerror = function() {
-    status.textContent = "🔴 無法連接，請檢查 API 部署";
+  params.callback=callbackName;
+  const script=document.createElement("script");
+  script.src=API_URL+"?"+new URLSearchParams(params).toString();
+  script.onerror=function(){
     delete window[callbackName];
     script.remove();
+    alert("API 連線失敗，請檢查部署網址。");
   };
-
   document.body.appendChild(script);
 }
-function addEvent() {
-  const name = document.getElementById("event-name").value.trim();
-  const startDate = document.getElementById("event-start").value;
-  const endDate = document.getElementById("event-end").value;
-  const location = document.getElementById("event-location").value.trim();
-  const status = document.getElementById("event-status").value;
-  const notes = document.getElementById("event-notes").value.trim();
-  const message = document.getElementById("event-message");
 
-  if (!name) {
-    message.textContent = "請輸入賽事名稱";
-    return;
-  }
-
-  message.textContent = "正在儲存賽事...";
-
-  const callbackName = "qpAddEventCallback";
-
-  window[callbackName] = function(data) {
-    if (data.success) {
-      message.textContent = "✅ " + data.message;
-      document.getElementById("event-name").value = "";
-      document.getElementById("event-start").value = "";
-      document.getElementById("event-end").value = "";
-      document.getElementById("event-location").value = "";
-      document.getElementById("event-notes").value = "";
-    } else {
-      message.textContent = "❌ " + (data.error || "儲存失敗");
+function connectDatabase(){
+  document.getElementById("db-status").textContent="正在連線...";
+  apiRequest({},function(data){
+    document.getElementById("db-status").textContent=data.success?"🟢 資料庫連線成功":"🔴 連線失敗";
+    document.getElementById("db-name").textContent="資料庫："+(data.database||"無法取得");
+    if(data.tables){
+      const count=data.tables.filter(t=>t.exists).length;
+      document.getElementById("db-tables").textContent="資料表："+count+" / "+data.tables.length+" 張正常";
     }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const params = new URLSearchParams({
-    action: "addEvent",
-    name: name,
-    startDate: startDate,
-    endDate: endDate,
-    location: location,
-    status: status,
-    notes: notes,
-    callback: callbackName
+    if(data.success)loadEvents();
   });
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?" + params.toString();
-
-  script.onerror = function() {
-    message.textContent = "❌ API 連線失敗";
-    delete window[callbackName];
-    script.remove();
-  };
-
-  document.body.appendChild(script);
 }
-  function loadEvents() {
-  const list = document.getElementById("event-list");
 
-  list.textContent = "正在載入賽事...";
-
-  const callbackName = "qpEventsCallback";
-
-  window[callbackName] = function(data) {
-    list.innerHTML = "";
-
-    if (!data.success || !data.events) {
-      list.textContent = "賽事載入失敗";
-      delete window[callbackName];
-      script.remove();
-      return;
-    }
-
-    if (data.events.length === 0) {
-      list.textContent = "目前沒有賽事";
-    }
-    
-
-    data.events.forEach(event => {
-      const item = document.createElement("div");
-
-      const name = document.createElement("h4");
-      name.textContent = event["賽事名稱"] || "";
-
-      const info = document.createElement("p");
-      info.textContent =
-        "比賽地點：" + (event["比賽地點"] || "") +
-        "｜狀態：" + (event["賽事狀態"] || "");
-
-      const date = document.createElement("p");
-      date.textContent =
-        (event["開始日期"] || "") +
-        " ～ " +
-        (event["結束日期"] || "");
-
-      item.appendChild(name);
-      item.appendChild(info);
-      item.appendChild(date);
-     // 修改賽事按鈕
-const editBtn = document.createElement("button");
-editBtn.textContent = "修改";
-
-editBtn.onclick = function() {
-  const form = document.createElement("div");
-
-  form.innerHTML = `
-    <hr>
-    <h4>修改賽事</h4>
-    <p>賽事名稱：<input id="edit-name" value="${event["賽事名稱"] || ""}"></p>
-    <p>開始日期：<input id="edit-start" type="date" value="${event["開始日期"] || ""}"></p>
-    <p>結束日期：<input id="edit-end" type="date" value="${event["結束日期"] || ""}"></p>
-    <p>比賽地點：<input id="edit-location" value="${event["比賽地點"] || ""}"></p>
-    <p>賽事狀態：
-      <select id="edit-status">
-        <option>準備中</option>
-        <option>進行中</option>
-        <option>已結束</option>
-      </select>
-    </p>
-    <button id="save-edit">儲存修改</button>
-    <button id="cancel-edit">取消</button>
-  `;
-
-  item.appendChild(form);
-  document.getElementById("edit-status").value = event["賽事狀態"] || "準備中";
-
-  document.getElementById("cancel-edit").onclick = () => form.remove();
-  document.getElementById("save-edit").onclick = function() {
-
-  const params = new URLSearchParams({
-    action: "updateEvent",
-    eventId: event["賽事編號"],
-    name: document.getElementById("edit-name").value,
-    logo: event["賽事LOGO"] || "",
-    startDate: document.getElementById("edit-start").value,
-    endDate: document.getElementById("edit-end").value,
-    location: document.getElementById("edit-location").value,
-    status: document.getElementById("edit-status").value,
-    notes: event["備註"] || ""
-  });
-
-  const callbackName = "qpUpdateEventCallback";
-
-  window[callbackName] = function(data) {
-    if (data.success) {
-      alert("賽事修改成功！");
-      form.remove();
+function addEvent(){
+  const name=document.getElementById("event-name").value.trim();
+  if(!name){alert("請輸入賽事名稱");return;}
+  apiRequest({
+    action:"addEvent",name:name,
+    startDate:document.getElementById("event-start").value,
+    endDate:document.getElementById("event-end").value,
+    location:document.getElementById("event-location").value,
+    status:document.getElementById("event-status").value,
+    notes:document.getElementById("event-notes").value
+  },function(data){
+    document.getElementById("event-message").textContent=data.success?"✅ "+data.message:"❌ "+data.error;
+    if(data.success){
+      ["event-name","event-start","event-end","event-location","event-notes"].forEach(id=>document.getElementById(id).value="");
       loadEvents();
-    } else {
-      alert("修改失敗：" + (data.error || "請稍後再試"));
     }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?" + params.toString()
-    + "&callback=" + callbackName;
-
-  document.body.appendChild(script);
-};
-};
-
-item.appendChild(editBtn);
-      // 刪除賽事按鈕
-const deleteBtn = document.createElement("button");
-deleteBtn.textContent = "刪除";
-
-deleteBtn.onclick = function() {
-  if (!confirm("確定要刪除「" + event["賽事名稱"] + "」嗎？此操作無法復原！")) {
-    return;
-  }
-
-  const params = new URLSearchParams({
-    action: "deleteEvent",
-    eventId: event["賽事編號"]
   });
+}
 
-  const callbackName = "qpDeleteEventCallback";
-
-  window[callbackName] = function(data) {
-    if (data.success) {
-      alert("賽事刪除成功！");
-      loadEvents();
-    } else {
-      alert("刪除失敗：" + (data.error || "請稍後再試"));
-    }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?" + params.toString()
-    + "&callback=" + callbackName;
-
-  document.body.appendChild(script);
-};
-
-item.appendChild(deleteBtn);
+function loadEvents(){
+  const list=document.getElementById("event-list");
+  list.textContent="正在載入賽事...";
+  apiRequest({action:"events"},function(data){
+    list.innerHTML="";
+    if(!data.success){list.textContent="賽事載入失敗";return;}
+    if(!data.events.length){list.textContent="目前沒有賽事";return;}
+    data.events.forEach(event=>{
+      const item=document.createElement("div");
+      item.className="item";
+      const title=document.createElement("h4");
+      title.textContent=event["賽事名稱"]||"";
+      const info=document.createElement("p");
+      info.textContent="比賽地點："+(event["比賽地點"]||"")+"｜狀態："+(event["賽事狀態"]||"");
+      const date=document.createElement("p");
+      date.textContent=(event["開始日期"]||"")+" ～ "+(event["結束日期"]||"");
+      item.append(title,info,date);
+      const edit=document.createElement("button");
+      edit.textContent="修改";
+      edit.onclick=()=>editEvent(event);
+      item.appendChild(edit);
+      const del=document.createElement("button");
+      del.textContent="刪除";
+      del.onclick=()=>deleteEvent(event);
+      item.appendChild(del);
       list.appendChild(item);
     });
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const params = new URLSearchParams({
-    action: "events",
-    callback: callbackName
   });
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?" + params.toString();
-
-  document.body.appendChild(script);
 }
-window.addEventListener("load", connectDatabase);
 
-// ==============================
-// 球隊管理
-// ==============================
-// 球隊管理
-// ==============================
-function showTeamManagement() {
-  let area = document.getElementById("team-management-area");
+function editEvent(event){
+  const name=prompt("賽事名稱",event["賽事名稱"]||"");
+  if(name===null)return;
+  const start=prompt("開始日期 YYYY-MM-DD",event["開始日期"]||"");
+  if(start===null)return;
+  const end=prompt("結束日期 YYYY-MM-DD",event["結束日期"]||"");
+  if(end===null)return;
+  const location=prompt("比賽地點",event["比賽地點"]||"");
+  if(location===null)return;
+  const status=prompt("賽事狀態",event["賽事狀態"]||"準備中");
+  if(status===null)return;
+  apiRequest({
+    action:"updateEvent",eventId:event["賽事編號"],name:name,
+    startDate:start,endDate:end,location:location,status:status,
+    logo:event["賽事LOGO"]||"",notes:event["備註"]||""
+  },function(data){
+    alert(data.success?"賽事修改成功！":"修改失敗："+data.error);
+    if(data.success)loadEvents();
+  });
+}
 
-  if (area) {
-    area.remove();
-    return;
-  }
+function deleteEvent(event){
+  if(!confirm("確定刪除「"+event["賽事名稱"]+"」嗎？"))return;
+  apiRequest({action:"deleteEvent",eventId:event["賽事編號"]},function(data){
+    alert(data.success?"賽事刪除成功！":"刪除失敗："+data.error);
+    if(data.success)loadEvents();
+  });
+}
 
-  area = document.createElement("section");
-  area.id = "team-management-area";
-  area.className = "card";
-  area.style.marginTop = "25px";
-
-  area.innerHTML = `
+function showTeamManagement(){
+  let area=document.getElementById("team-management-area");
+  if(area){area.remove();return;}
+  area=document.createElement("section");
+  area.id="team-management-area";
+  area.className="card";
+  area.innerHTML=`
     <h2>🏀 球隊管理</h2>
     <h3>新增球隊</h3>
-
-    <p>所屬賽事：
-      <select id="team-event">
-        <option value="">請選擇賽事</option>
-      </select>
-    </p>
-
-    <p>球隊名稱：
-      <input id="team-name" placeholder="例如：青埔國中">
-    </p>
-
-    <p>球隊簡稱：
-      <input id="team-short" placeholder="例如：青埔">
-    </p>
-
-    <p>組別：
-      <input id="team-group" placeholder="例如：國中男子組">
-    </p>
-
-    <p>教練姓名：
-      <input id="team-coach" placeholder="請輸入教練姓名">
-    </p>
-
-    <p>備註：
-      <input id="team-notes" placeholder="選填">
-    </p>
-
-    <button type="button" onclick="addTeam()">新增球隊</button>
-
-    <hr>
-    <h3>目前球隊列表</h3>
-    <div id="team-list">球隊資料尚未載入</div>
-  `;
-
+    <label>所屬賽事</label><select id="team-event"><option value="">請選擇賽事</option></select>
+    <label>球隊名稱</label><input id="team-name" placeholder="例如：青埔國中">
+    <label>球隊簡稱</label><input id="team-short" placeholder="例如：青埔">
+    <label>組別</label><input id="team-group" placeholder="例如：國中男子組">
+    <label>教練姓名</label><input id="team-coach" placeholder="教練姓名">
+    <label>備註</label><input id="team-notes" placeholder="選填">
+    <button onclick="addTeam()">新增球隊</button>
+    <hr><h3>目前球隊列表</h3>
+    <div id="team-list">正在載入...</div>`;
   document.querySelector("main").appendChild(area);
   loadEventsForTeams();
   loadTeams();
 }
 
-// 載入賽事清單
-function loadEventsForTeams() {
-  const callbackName = "qpTeamEventsCallback";
-
-  window[callbackName] = function(data) {
-    const select = document.getElementById("team-event");
-
-    if (select && data.success && data.events) {
-      data.events.forEach(event => {
-        const option = document.createElement("option");
-        option.value = event["賽事編號"];
-        option.textContent = event["賽事名稱"];
-        select.appendChild(option);
-      });
-    }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?action=events&callback=" + callbackName;
-  document.body.appendChild(script);
-}
-
-// 新增球隊
-function addTeam() {
-  const params = new URLSearchParams({
-    action: "addTeam",
-    eventId: document.getElementById("team-event").value,
-    name: document.getElementById("team-name").value,
-    short: document.getElementById("team-short").value,
-    group: document.getElementById("team-group").value,
-    coach: document.getElementById("team-coach").value,
-    notes: document.getElementById("team-notes").value
+function loadEventsForTeams(){
+  apiRequest({action:"events"},function(data){
+    const select=document.getElementById("team-event");
+    if(!select||!data.success)return;
+    data.events.forEach(event=>{
+      const option=document.createElement("option");
+      option.value=event["賽事編號"];
+      option.textContent=event["賽事名稱"];
+      select.appendChild(option);
+    });
   });
-
-  const callbackName = "qpAddTeamCallback";
-
-  window[callbackName] = function(data) {
-    if (data.success) {
-      alert("新增球隊成功！");
-      loadTeams();
-      document.getElementById("team-name").value = "";
-      document.getElementById("team-short").value = "";
-      document.getElementById("team-group").value = "";
-      document.getElementById("team-coach").value = "";
-      document.getElementById("team-notes").value = "";
-    } else {
-      alert("新增失敗：" + (data.error || "請稍後再試"));
-    }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?" + params.toString()
-    + "&callback=" + callbackName;
-
-  document.body.appendChild(script);
 }
-// 載入球隊列表
-function loadTeams() {
-  const list = document.getElementById("team-list");
 
-  if (!list) return;
-
-  list.textContent = "正在載入球隊資料...";
-
-  const callbackName = "qpTeamsCallback";
-
-  window[callbackName] = function(data) {
-    list.innerHTML = "";
-
-    if (!data.success || !data.teams) {
-      list.textContent = "球隊資料載入失敗";
-      delete window[callbackName];
-      script.remove();
-      return;
+function addTeam(){
+  apiRequest({
+    action:"addTeam",
+    eventId:document.getElementById("team-event").value,
+    name:document.getElementById("team-name").value,
+    short:document.getElementById("team-short").value,
+    group:document.getElementById("team-group").value,
+    coach:document.getElementById("team-coach").value,
+    notes:document.getElementById("team-notes").value
+  },function(data){
+    alert(data.success?"新增球隊成功！":"新增失敗："+data.error);
+    if(data.success){
+      ["team-name","team-short","team-group","team-coach","team-notes"].forEach(id=>document.getElementById(id).value="");
+      loadTeams();
     }
+  });
+}
 
-    if (data.teams.length === 0) {
-      list.textContent = "目前沒有球隊";
-    }
-
-    data.teams.forEach(team => {
-      const item = document.createElement("div");
-
-      const name = document.createElement("h4");
-      name.textContent = team["球隊名稱"] || "";
-
-      const info = document.createElement("p");
-      info.textContent =
-        "簡稱：" + (team["球隊簡稱"] || "") +
-        "｜組別：" + (team["組別"] || "") +
-        "｜教練：" + (team["教練姓名"] || "");
-
-      item.appendChild(name);
-      item.appendChild(info);
+function loadTeams(){
+  const list=document.getElementById("team-list");
+  if(!list)return;
+  list.textContent="正在載入球隊資料...";
+  apiRequest({action:"teams"},function(data){
+    list.innerHTML="";
+    if(!data.success){list.textContent="球隊資料載入失敗";return;}
+    if(!data.teams.length){list.textContent="目前沒有球隊";return;}
+    data.teams.forEach(team=>{
+      const item=document.createElement("div");
+      item.className="item";
+      const title=document.createElement("h4");
+      title.textContent=team["球隊名稱"]||"";
+      const info=document.createElement("p");
+      info.textContent="簡稱："+(team["球隊簡稱"]||"")+"｜組別："+(team["組別"]||"")+"｜教練："+(team["教練姓名"]||"");
+      item.append(title,info);
+      const btn=document.createElement("button");
+      btn.textContent="球員管理";
+      btn.onclick=()=>showPlayerManagement(team);
+      item.appendChild(btn);
       list.appendChild(item);
     });
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  const script = document.createElement("script");
-  script.src = API_URL + "?action=teams&callback=" + callbackName;
-  document.body.appendChild(script);
+  });
 }
+
+// ===== 球員管理 =====
+
+function showPlayerManagement(team){
+  let area=document.getElementById("player-management-area");
+  if(area)area.remove();
+
+  area=document.createElement("section");
+  area.id="player-management-area";
+  area.className="card";
+  area.innerHTML=`
+    <h2>👤 球員管理</h2>
+    <h3 id="player-team-name"></h3>
+    <h3>新增球員</h3>
+    <label>球員姓名</label><input id="player-name" placeholder="請輸入姓名">
+    <label>背號</label><input id="player-number" type="number" placeholder="例如：10">
+    <label>年級</label>
+    <select id="player-grade">
+      <option value="">請選擇年級</option>
+      <option value="七年級">七年級</option>
+      <option value="八年級">八年級</option>
+      <option value="九年級">九年級</option>
+    </select>
+    <label>身高（公分）</label><input id="player-height" type="number" placeholder="例如：170">
+    <label>位置</label>
+    <select id="player-position">
+      <option value="">請選擇位置</option>
+      <option value="控球後衛">控球後衛</option>
+      <option value="得分後衛">得分後衛</option>
+      <option value="小前鋒">小前鋒</option>
+      <option value="大前鋒">大前鋒</option>
+      <option value="中鋒">中鋒</option>
+    </select>
+    <button id="add-player-button">新增球員</button>
+    <hr><h3>球員名單</h3>
+    <div id="player-list">正在載入球員...</div>
+  `;
+
+  document.querySelector("main").appendChild(area);
+  document.getElementById("player-team-name").textContent=team["球隊名稱"]+"｜球員名單";
+  document.getElementById("add-player-button").onclick=()=>addPlayer(team["球隊編號"]);
+  loadPlayers(team["球隊編號"]);
+  area.scrollIntoView({behavior:"smooth"});
+}
+
+function addPlayer(teamId){
+  const name=document.getElementById("player-name").value.trim();
+  if(!name){alert("請輸入球員姓名");return;}
+
+  apiRequest({
+    action:"addPlayer",
+    teamId:teamId,
+    name:name,
+    number:document.getElementById("player-number").value,
+    grade:document.getElementById("player-grade").value,
+    height:document.getElementById("player-height").value,
+    position:document.getElementById("player-position").value
+  },function(data){
+    alert(data.success?"新增球員成功！":"新增失敗："+data.error);
+    if(data.success){
+      ["player-name","player-number","player-grade","player-height","player-position"].forEach(id=>document.getElementById(id).value="");
+      loadPlayers(teamId);
+    }
+  });
+}
+
+function loadPlayers(teamId){
+  const list=document.getElementById("player-list");
+  if(!list)return;
+  list.textContent="正在載入球員...";
+  apiRequest({action:"players"},function(data){
+    list.innerHTML="";
+    if(!data.success){list.textContent="球員資料載入失敗";return;}
+    const players=data.players.filter(player=>String(player["所屬球隊編號"])===String(teamId));
+    if(!players.length){list.textContent="這支球隊目前還沒有球員";return;}
+    players.forEach(player=>{
+      const item=document.createElement("div");
+      item.className="item";
+      const name=document.createElement("h4");
+      name.textContent=(player["球員姓名"]||"未命名")+"　#"+(player["背號"]||"");
+      const info=document.createElement("p");
+      info.textContent=
+        "年級："+(player["年級"]||"未填")+
+        "｜身高："+(player["身高"]||"未填")+" 公分"+
+        "｜位置："+(player["位置"]||"未填");
+      item.append(name,info);
+      list.appendChild(item);
+    });
+  });
+}
+
+window.addEventListener("load",connectDatabase);
 </script>
 </body>
 </html>
