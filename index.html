@@ -362,6 +362,42 @@ editBtn.onclick = function() {
 };
 
 item.appendChild(editBtn);
+      // 刪除賽事按鈕
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "刪除";
+
+deleteBtn.onclick = function() {
+  if (!confirm("確定要刪除「" + event["賽事名稱"] + "」嗎？此操作無法復原！")) {
+    return;
+  }
+
+  const params = new URLSearchParams({
+    action: "deleteEvent",
+    eventId: event["賽事編號"]
+  });
+
+  const callbackName = "qpDeleteEventCallback";
+
+  window[callbackName] = function(data) {
+    if (data.success) {
+      alert("賽事刪除成功！");
+      loadEvents();
+    } else {
+      alert("刪除失敗：" + (data.error || "請稍後再試"));
+    }
+
+    delete window[callbackName];
+    script.remove();
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?" + params.toString()
+    + "&callback=" + callbackName;
+
+  document.body.appendChild(script);
+};
+
+item.appendChild(deleteBtn);
       list.appendChild(item);
     });
 
